@@ -86,6 +86,20 @@ For VS Code (`.vscode/mcp.json`), use `servers` and `inputs`:
 }
 ```
 
+For Kiro (`.kiro/settings/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "contextplus": {
+      "command": "bunx",
+      "args": ["contextplus"],
+      "type": "stdio"
+    }
+  }
+}
+```
+
 If you prefer `npx`, use:
 
 - `"command": "npx"`
@@ -97,23 +111,25 @@ Or generate the MCP config file directly in your current directory:
 npx -y contextplus init claude
 bunx contextplus init cursor
 npx -y contextplus init opencode
+bunx contextplus init kiro
 ```
 
-Supported coding agent names: `claude`, `cursor`, `vscode`, `windsurf`, `opencode`.
+Supported coding agent names: `claude`, `cursor`, `vscode`, `windsurf`, `opencode`, `kiro`.
 
 Config file locations:
 
-| IDE         | Config File          |
-| ----------- | -------------------- |
-| Claude Code | `.mcp.json`          |
-| Cursor      | `.cursor/mcp.json`   |
-| VS Code     | `.vscode/mcp.json`   |
-| Windsurf    | `.windsurf/mcp.json` |
-| OpenCode    | `opencode.json`      |
+| IDE         | Config File                |
+| ----------- | -------------------------- |
+| Claude Code | `.mcp.json`                |
+| Cursor      | `.cursor/mcp.json`         |
+| VS Code     | `.vscode/mcp.json`         |
+| Windsurf    | `.windsurf/mcp.json`       |
+| OpenCode    | `opencode.json`            |
+| Kiro        | `.kiro/settings/mcp.json`  |
 
 ### CLI Subcommands
 
-- `init [target]` - Generate MCP configuration (targets: `claude`, `cursor`, `vscode`, `windsurf`, `opencode`).
+- `init [target]` - Generate MCP configuration (targets: `claude`, `cursor`, `vscode`, `windsurf`, `opencode`, `kiro`).
 - `skeleton [path]` or `tree [path]` - **(New)** View the structural tree of a project with file headers and symbol definitions directly in your terminal.
 - `[path]` - Start the MCP server (stdio) for the specified path (defaults to current directory).
 
