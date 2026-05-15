@@ -24,7 +24,7 @@ import { semanticNavigate } from "./tools/semantic-navigate.js";
 import { getFeatureHub } from "./tools/feature-hub.js";
 import { toolUpsertMemoryNode, toolCreateRelation, toolSearchMemoryGraph, toolPruneStaleLinks, toolAddInterlinkedContext, toolRetrieveWithTraversal } from "./tools/memory-tools.js";
 
-type AgentTarget = "claude" | "cursor" | "vscode" | "windsurf" | "opencode";
+type AgentTarget = "claude" | "cursor" | "vscode" | "windsurf" | "opencode" | "kiro";
 
 const AGENT_CONFIG_PATH: Record<AgentTarget, string> = {
   claude: ".mcp.json",
@@ -32,6 +32,7 @@ const AGENT_CONFIG_PATH: Record<AgentTarget, string> = {
   vscode: ".vscode/mcp.json",
   windsurf: ".windsurf/mcp.json",
   opencode: "opencode.json",
+  kiro: ".kiro/settings/mcp.json",
 };
 
 const SUB_COMMANDS = ["init", "skeleton", "tree"];
@@ -70,7 +71,8 @@ function parseAgentTarget(input?: string): AgentTarget {
   if (normalized === "vscode" || normalized === "vs-code" || normalized === "vs") return "vscode";
   if (normalized === "windsurf") return "windsurf";
   if (normalized === "opencode" || normalized === "open-code") return "opencode";
-  throw new Error(`Unsupported coding agent \"${input}\". Use one of: claude, cursor, vscode, windsurf, opencode.`);
+  if (normalized === "kiro") return "kiro";
+  throw new Error(`Unsupported coding agent \"${input}\". Use one of: claude, cursor, vscode, windsurf, opencode, kiro.`);
 }
 
 function parseRunner(args: string[]): "npx" | "bunx" {
@@ -126,12 +128,29 @@ function buildOpenCodeConfig(runner: "npx" | "bunx") {
   );
 }
 
+function buildKiroConfig(runner: "npx" | "bunx") {
+  const commandArgs = runner === "npx" ? ["-y", "contextplus"] : ["contextplus"];
+  return JSON.stringify(
+    {
+      mcpServers: {
+        contextplus: {
+          command: runner,
+          args: commandArgs,
+          type: "stdio",
+        },
+      },
+    },
+    null,
+    2,
+  );
+}
+
 async function runInitCommand(args: string[]) {
   const nonFlags = args.filter((arg) => !arg.startsWith("--"));
   const target = parseAgentTarget(nonFlags[0]);
   const runner = parseRunner(args);
   const outputPath = resolve(process.cwd(), AGENT_CONFIG_PATH[target]);
-  const content = target === "opencode" ? buildOpenCodeConfig(runner) : buildMcpConfig(runner);
+  const content = target === "opencode" ? buildOpenCodeConfig(runner) : target === "kiro" ? buildKiroConfig(runner) : buildMcpConfig(runner);
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, `${content}\n`, "utf8");
   console.error(`Context+ initialized for ${target} using ${runner}.`);
